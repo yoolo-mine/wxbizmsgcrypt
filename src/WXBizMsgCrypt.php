@@ -1,11 +1,11 @@
 <?php
 
-namespace SakuaraBj\Wxbizmsgcrypt;
+namespace YooloMine\WecomCrypto;
 
-use SakuaraBj\Wxbizmsgcrypt\CallBack\ErrorCode;
-use SakuaraBj\Wxbizmsgcrypt\CallBack\Prpcrypt;
-use SakuaraBj\Wxbizmsgcrypt\CallBack\SHA1;
-use SakuaraBj\Wxbizmsgcrypt\CallBack\XMLParse;
+use YooloMine\WecomCrypto\CallBack\ErrorCode;
+use YooloMine\WecomCrypto\CallBack\Prpcrypt;
+use YooloMine\WecomCrypto\CallBack\SHA1;
+use YooloMine\WecomCrypto\CallBack\XMLParse;
 
 class WXBizMsgCrypt
 {
@@ -37,7 +37,7 @@ class WXBizMsgCrypt
     public function VerifyURL($sMsgSignature, $sTimeStamp, $sNonce, $sEchoStr )
     {
         if (strlen($this->m_sEncodingAesKey) != 43) {
-            return ErrorCode::$IllegalAesKey;
+            return ErrorCode::IllegalAesKey;
         }
 
         $pc = new Prpcrypt($this->m_sEncodingAesKey);
@@ -55,7 +55,7 @@ class WXBizMsgCrypt
 
         $signature = $array[1];
         if ($signature != $sMsgSignature) {
-            return ErrorCode::$ValidateSignatureError;
+            return ErrorCode::ValidateSignatureError;
         }
 
         $result = $pc->decrypt($sEchoStr, $this->m_sReceiveId);
@@ -91,7 +91,7 @@ class WXBizMsgCrypt
         $encrypt = $array[1];
 
         //生成安全签名
-        $sha1 = new SHA1;
+        $sha1 = new SHA1();
         $array = $sha1->getSHA1($this->m_sToken, $sTimeStamp, $sNonce, $encrypt);
         $ret = $array[0];
         if ($ret != 0) {
@@ -101,19 +101,19 @@ class WXBizMsgCrypt
 
         //生成发送的xml
         $sEncryptMsg = (new XMLParse())->generate($encrypt, $signature, $sTimeStamp, $sNonce);
-        return ErrorCode::$OK;
+        return ErrorCode::OK;
     }
 
     public function DecryptMsg($sMsgSignature, $sTimeStamp, $sNonce, $sPostData, &$sMsg)
     {
         if (strlen($this->m_sEncodingAesKey) != 43) {
-            return ErrorCode::$IllegalAesKey;
+            return ErrorCode::IllegalAesKey;
         }
 
         $pc = new Prpcrypt($this->m_sEncodingAesKey);
 
         //提取密文
-        $array = (new XMLParse)->extract($sPostData);
+        $array = (new XMLParse())->extract($sPostData);
         $ret = $array[0];
 
         if ($ret != 0) {
@@ -127,7 +127,7 @@ class WXBizMsgCrypt
         $encrypt = $array[1];
 
         //验证安全签名
-        $sha1 = new SHA1;
+        $sha1 = new SHA1();
         $array = $sha1->getSHA1($this->m_sToken, $sTimeStamp, $sNonce, $encrypt);
         $ret = $array[0];
 
@@ -137,7 +137,7 @@ class WXBizMsgCrypt
 
         $signature = $array[1];
         if ($signature != $sMsgSignature) {
-            return ErrorCode::$ValidateSignatureError;
+            return ErrorCode::ValidateSignatureError;
         }
 
         $result = $pc->decrypt($encrypt, $this->m_sReceiveId);
@@ -146,6 +146,6 @@ class WXBizMsgCrypt
         }
         $sMsg = $result[1];
 
-        return ErrorCode::$OK;
+        return ErrorCode::OK;
     }
 }

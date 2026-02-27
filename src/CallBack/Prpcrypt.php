@@ -1,8 +1,8 @@
 <?php
 
-namespace SakuaraBj\Wxbizmsgcrypt\CallBack;
+namespace YooloMine\WecomCrypto\CallBack;
 
-use SakuaraBj\Wxbizmsgcrypt\CallBack\ErrorCode;
+use YooloMine\WecomCrypto\CallBack\ErrorCode;
 
 /**
  * Prpcrypt class
@@ -10,8 +10,8 @@ use SakuaraBj\Wxbizmsgcrypt\CallBack\ErrorCode;
  */
 class Prpcrypt
 {
-    public $key = null;
-    public $iv = null;
+    private $key = '';
+    private $iv = '';
 
     /**
      * Prpcrypt constructor.
@@ -19,8 +19,8 @@ class Prpcrypt
      */
     public function __construct($k)
     {
-        $this->key = base64_decode($k . '=');
-
+        $decoded = base64_decode((string)$k . '=', true);
+        $this->key = $decoded === false ? '' : $decoded;
         $this->iv = substr($this->key, 0, 16);
     }
 
@@ -31,24 +31,23 @@ class Prpcrypt
      * @param $receiveId
      * @return array
      */
-    public function encrypt($text, $receiveId)
+    public function encrypt($text, $receiveId): array
     {
         try {
             //拼接
-            $text = $this->getRandomStr() . pack('N', strlen($text)) . $text . $receiveId;
+            $text = $this->getRandomStr() . pack('N', strlen((string)$text)) . (string)$text . (string)$receiveId;
             //添加PKCS#7填充
-            $pkc_encoder = new PKCS7Encoder;
+            $pkc_encoder = new PKCS7Encoder();
             $text = $pkc_encoder->encode($text);
-            //加密
-            if (function_exists('openssl_encrypt')) {
-                $encrypted = openssl_encrypt($text, 'AES-256-CBC', $this->key, OPENSSL_ZERO_PADDING, $this->iv);
-            } else {
-                $encrypted = mcrypt_encrypt(MCRYPT_RIJNDAEL_128, $this->key, base64_decode($text), MCRYPT_MODE_CBC, $this->iv);
+            //加密（返回base64字符串）
+            $cipherRaw = openssl_encrypt($text, 'AES-256-CBC', $this->key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING, $this->iv);
+            if ($cipherRaw === false) {
+                return [ErrorCode::EncryptAESError, null];
             }
-            return array(ErrorCode::$OK, $encrypted);
+            $encrypted = base64_encode($cipherRaw);
+            return [ErrorCode::OK, $encrypted];
         } catch (\Exception $e) {
-            print $e;
-            return [ErrorCode::$EncryptAESError, null];
+            return [ErrorCode::EncryptAESError, null];
         }
     }
 
@@ -59,39 +58,46 @@ class Prpcrypt
      * @param $receiveId
      * @return array
      */
-    public function decrypt($encrypted, $receiveId)
+    public function decrypt($encrypted, $receiveId): array
     {
         try {
-            //解密
-            if (function_exists('openssl_decrypt')) {
-                $decrypted = openssl_decrypt($encrypted, 'AES-256-CBC', $this->key, OPENSSL_ZERO_PADDING, $this->iv);
-            } else {
-                $decrypted = mcrypt_decrypt(MCRYPT_RIJNDAEL_128, $this->key, base64_decode($encrypted), MCRYPT_MODE_CBC, $this->iv);
+            $cipherRaw = base64_decode((string)$encrypted, true);
+            if ($cipherRaw === false) {
+                return [ErrorCode::DecodeBase64Error, null];
+            }
+            $decrypted = openssl_decrypt($cipherRaw, 'AES-256-CBC', $this->key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING, $this->iv);
+            if ($decrypted === false) {
+                return [ErrorCode::DecryptAESError, null];
             }
         } catch (\Exception $e) {
-            return array(ErrorCode::$DecryptAESError, null);
+            return [ErrorCode::DecryptAESError, null];
         }
         try {
             //删除PKCS#7填充
-            $pkc_encoder = new PKCS7Encoder;
+            $pkc_encoder = new PKCS7Encoder();
             $result = $pkc_encoder->decode($decrypted);
             if (strlen($result) < 16) {
-                return array();
+                return [ErrorCode::IllegalBuffer, null];
             }
             //拆分
-            $content = substr($result, 16, strlen($result));
+            $content = substr($result, 16);
+            if (strlen($content) < 4) {
+                return [ErrorCode::IllegalBuffer, null];
+            }
             $len_list = unpack('N', substr($content, 0, 4));
-            $xml_len = $len_list[1];
+            $xml_len = isset($len_list[1]) ? (int)$len_list[1] : -1;
+            if ($xml_len < 0 || (4 + $xml_len) > strlen($content)) {
+                return [ErrorCode::IllegalBuffer, null];
+            }
             $xml_content = substr($content, 4, $xml_len);
             $from_receiveId = substr($content, $xml_len + 4);
         } catch (\Exception $e) {
-            print $e;
-            return [ErrorCode::$IllegalBuffer, null];
+            return [ErrorCode::IllegalBuffer, null];
         }
-        if ($from_receiveId != $receiveId) {
-            return [ErrorCode::$ValidateCorpidError, null];
+        if ($from_receiveId != (string)$receiveId) {
+            return [ErrorCode::ValidateCorpidError, null];
         }
-        return [0, $xml_content];
+        return [ErrorCode::OK, $xml_content];
     }
 
     /**
@@ -101,12 +107,16 @@ class Prpcrypt
      */
     private function getRandomStr()
     {
-        $str = '';
-        $str_pol = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyl';
-        $max = strlen($str_pol) - 1;
-        for ($i = 0; $i < 16; $i++) {
-            $str .= $str_pol[mt_rand(0, $max)];
+        try {
+            return random_bytes(16);
+        } catch (\Exception $e) {
+            $str = '';
+            $str_pol = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+            $max = strlen($str_pol) - 1;
+            for ($i = 0; $i < 16; $i++) {
+                $str .= $str_pol[mt_rand(0, $max)];
+            }
+            return $str;
         }
-        return $str;
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace SakuaraBj\Wxbizmsgcrypt\CallBack;
+namespace YooloMine\WecomCrypto\CallBack;
 
 /**
  * -40001: 签名验证错误
@@ -17,16 +17,16 @@ namespace SakuaraBj\Wxbizmsgcrypt\CallBack;
  */
 class ErrorCode
 {
-    public static $OK = 0;
-    public static $ValidateSignatureError = -40001;
-    public static $ParseXmlError = -40002;
-    public static $ComputeSignatureError = -40003;
-    public static $IllegalAesKey = -40004;
-    public static $ValidateCorpidError = -40005;
-    public static $EncryptAESError = -40006;
-    public static $DecryptAESError = -40007;
-    public static $IllegalBuffer = -40008;
-    public static $EncodeBase64Error = -40009;
-    public static $DecodeBase64Error = -40010;
-    public static $GenReturnXmlError = -40011;
+    public const OK = 0;
+    public const ValidateSignatureError = -40001;
+    public const ParseXmlError = -40002;
+    public const ComputeSignatureError = -40003;
+    public const IllegalAesKey = -40004;
+    public const ValidateCorpidError = -40005;
+    public const EncryptAESError = -40006;
+    public const DecryptAESError = -40007;
+    public const IllegalBuffer = -40008;
+    public const EncodeBase64Error = -40009;
+    public const DecodeBase64Error = -40010;
+    public const GenReturnXmlError = -40011;
 }

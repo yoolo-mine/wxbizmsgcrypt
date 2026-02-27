@@ -1,8 +1,8 @@
 <?php
 
-namespace SakuaraBj\Wxbizmsgcrypt\CallBack;
+namespace YooloMine\WecomCrypto\CallBack;
 
-use SakuaraBj\Wxbizmsgcrypt\CallBack\ErrorCode;
+use YooloMine\WecomCrypto\CallBack\ErrorCode;
 
 class SHA1
 {
@@ -14,17 +14,16 @@ class SHA1
      * @param string $encrypt_msg 密文消息
      * @return array
      */
-    public function getSHA1($token, $timestamp, $nonce, $encrypt_msg)
+    public function getSHA1($token, $timestamp, $nonce, $encrypt_msg): array
     {
         //排序
         try {
-            $array = array($encrypt_msg, $token, $timestamp, $nonce);
+            $array = [$encrypt_msg, $token, $timestamp, $nonce];
             sort($array, SORT_STRING);
             $str = implode($array);
-            return [ErrorCode::$OK, sha1($str)];
+            return [ErrorCode::OK, sha1($str)];
         } catch (\Exception $e) {
-            print $e . "\n";
-            return [ErrorCode::$ComputeSignatureError, null];
+            return [ErrorCode::ComputeSignatureError, null];
         }
     }
 }
