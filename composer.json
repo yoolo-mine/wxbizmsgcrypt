@@ -1,14 +1,14 @@
 {
-    "name": "sakuara-bj/wxbizmsgcrypt",
+    "name": "yoolo-mine/wecom-crypto",
     "description": "Enterprise WeChat Callback",
     "autoload": {
         "psr-4": {
-            "SakuaraBj\\Wxbizmsgcrypt\\": "src/"
+            "YooloMine\\WecomCrypto\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "SakuaraBj\\Wxbizmsgcrypt\\Test\\": "tests/"
+            "YooloMine\\WecomCrypto\\Test\\": "tests/"
         }
     },
     "authors": [
@@ -19,10 +19,20 @@
     ],
     "require": {
         "php": ">=7.4",
+        "ext-openssl": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
         "illuminate/support": "^8.0|^9.0",
         "illuminate/config": "^8.0"
     },
     "license": "MIT",
+    "extra": {
+        "laravel": {
+            "providers": [
+                "YooloMine\\WecomCrypto\\Providers\\WecomCryptoServiceProvider"
+            ]
+        }
+    },
     "require-dev": {
         "phpunit/phpunit": "^8.0"
     }

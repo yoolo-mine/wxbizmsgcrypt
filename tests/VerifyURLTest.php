@@ -1,35 +1,19 @@
 <?php
 
-namespace SakuaraBj\Wxbizmsgcrypt\Test;
+namespace YooloMine\WecomCrypto\Test;
 
 use PHPUnit\Framework\TestCase;
-use SakuaraBj\Wxbizmsgcrypt\WXBizMsgCrypt;
+use YooloMine\WecomCrypto\CallBack\ErrorCode;
+use YooloMine\WecomCrypto\WXBizMsgCrypt;
 
 class VerifyURLTest extends TestCase
 {
-    protected $encodingAesKey = "";
-    protected $token = "";
-    protected $corpId = "";
-
-    public function testVerifyURL()
+    public function testVerifyURLReturnIllegalAesKeyWhenKeyLengthInvalid()
     {
-        $sVerifyMsgSig = "";
-        $sVerifyTimeStamp = "";
-        $sVerifyNonce = "";
-        $sVerifyEchoStr = "";
+        $wxcpt = new WXBizMsgCrypt('token', 'too_short', 'corpId');
 
-        $wxcpt = new WXBizMsgCrypt($this->token, $this->encodingAesKey, $this->corpId);
+        $result = $wxcpt->VerifyURL('sig', '1', 'nonce', 'echo');
 
-        // 需要返回的明文
-        $sEchoStr = "";
-
-        $errCode = $wxcpt->VerifyURL($sVerifyMsgSig, $sVerifyTimeStamp, $sVerifyNonce, $sVerifyEchoStr, $sEchoStr);
-
-        if ($errCode == 0) {
-            var_dump($sEchoStr);
-            // HttpUtils.SetResponce($sEchoStr);
-        } else {
-            print("ERR: " . $errCode . "\n\n");
-        }
+        $this->assertSame(ErrorCode::IllegalAesKey, $result);
     }
 }
